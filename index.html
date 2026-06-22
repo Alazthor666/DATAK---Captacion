@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2430">
+<title>DATAK · Levantamiento</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{
+  --ink:#1B2430;
+  --ink-soft:#3B4656;
+  --paper:#F6F4EF;
+  --paper-raised:#FFFFFF;
+  --line:#1B2430;
+  --line-soft:#C9C2B4;
+  --header-gray:#BFBFBF;
+  --sub-gray:#E4E0D6;
+  --accent:#C75D32;
+  --accent-soft:#F2D9CB;
+  --field-bg:#EAF2FB;
+  --field-border:#9FB8D6;
+  --ok:#2F6F4E;
+  --danger:#A23B2E;
+  --radius:3px;
+  --serif: "DATAK-Display", Georgia, "Times New Roman", serif;
+  --sans: "DATAK-Sans", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --mono: "DATAK-Mono", "SF Mono", "Roboto Mono", monospace;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+input,select,textarea,button{font-family:inherit;}
+
+/* ============ App shell ============ */
+#app{
+  max-width:760px;
+  margin:0 auto;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background:var(--paper);
+}
+
+header.topbar{
+  position:sticky;
+  top:0;
+  z-index:30;
+  background:var(--ink);
+  color:#fff;
+  padding:14px 16px calc(14px + env(safe-area-inset-top)) 16px;
+  padding-top:calc(14px + env(safe-area-inset-top));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:3px solid var(--accent);
+}
+header.topbar .brand{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+}
+header.topbar .brand .mark{
+  font-family:var(--serif);
+  font-weight:700;
+  font-size:20px;
+  letter-spacing:0.5px;
+}
+header.topbar .brand .sub{
+  font-size:11px;
+  color:#C9C2B4;
+  letter-spacing:0.6px;
+  text-transform:uppercase;
+}
+header.topbar button.icon-btn{
+  background:transparent;
+  border:1.5px solid rgba(255,255,255,0.35);
+  color:#fff;
+  width:38px;height:38px;
+  border-radius:50%;
+  font-size:18px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+}
+header.topbar button.icon-btn:active{background:rgba(255,255,255,0.15);}
+
+nav.tabbar{
+  position:sticky;
+  top:calc(64px + env(safe-area-inset-top));
+  z-index:29;
+  display:flex;
+  background:var(--paper-raised);
+  border-bottom:1.5px solid var(--ink);
+}
+nav.tabbar button{
+  flex:1;
+  border:none;
+  background:transparent;
+  padding:11px 4px;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:0.3px;
+  color:var(--ink-soft);
+  border-bottom:3px solid transparent;
+  cursor:pointer;
+  text-transform:uppercase;
+}
+nav.tabbar button.active{
+  color:var(--accent);
+  border-bottom-color:var(--accent);
+}
+
+main{
+  flex:1;
+  padding:16px 14px 110px 14px;
+}
+
+.view{display:none;}
+.view.active{display:block;animation:fadein .18s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* ============ Section blocks (echo of the printed form) ============ */
+.section{
+  border:1.6px solid var(--ink);
+  margin-bottom:18px;
+  background:var(--paper-raised);
+  overflow:hidden;
+}
+.section-head{
+  background:var(--header-gray);
+  border-bottom:1.6px solid var(--ink);
+  padding:9px 12px;
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.section-head .badge{
+  width:20px;height:20px;
+  border:1.4px solid var(--ink);
+  background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:12px;
+  flex:none;
+}
+.section-head h2{
+  margin:0;
+  font-family:var(--serif);
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:0.2px;
+}
+.section-body{padding:12px;}
+
+.field-row{
+  display:flex;
+  gap:10px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+.field{
+  flex:1 1 140px;
+  min-width:0;
+}
+.field.full{flex-basis:100%;}
+.field label{
+  display:block;
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--ink-soft);
+  text-transform:uppercase;
+  letter-spacing:0.3px;
+  margin-bottom:4px;
+}
+.field label .req{color:var(--accent);}
+.field input[type=text],
+.field input[type=number],
+.field input[type=tel],
+.field input[type=date],
+.field select,
+.field textarea{
+  width:100%;
+  border:1.4px solid var(--ink);
+  background:var(--field-bg);
+  border-radius:var(--radius);
+  padding:10px 10px;
+  font-size:15px;
+  color:var(--ink);
+}
+.field textarea{resize:vertical;min-height:54px;}
+.field input:focus,
+.field select:focus,
+.field textarea:focus{
+  outline:2px solid var(--accent);
+  outline-offset:0px;
+  background:#fff;
+}
+.field .hint{
+  font-size:10.5px;
+  color:var(--ink-soft);
+  margin-top:3px;
+}
+.field .money-wrap{position:relative;}
+.field .money-wrap span{
+  position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  font-weight:700;color:var(--ink-soft);
+}
+.field .money-wrap input{padding-left:22px;}
+
+.unit-suffix{position:relative;}
+.unit-suffix .suffix{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  font-size:12px;color:var(--ink-soft);font-weight:700;
+  pointer-events:none;
+}
+
+/* Checkbox / chip groups */
+.chip-group{display:flex;flex-wrap:wrap;gap:7px;}
+.chip{
+  border:1.4px solid var(--ink);
+  background:#fff;
+  border-radius:999px;
+  padding:8px 14px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  user-select:none;
+  display:flex;align-items:center;gap:6px;
+}
+.chip input{display:none;}
+.chip .box{
+  width:14px;height:14px;
+  border:1.5px solid var(--ink);
+  border-radius:2px;
+  flex:none;
+  display:flex;align-items:center;justify-content:center;
+  background:#fff;
+}
+.chip input:checked + .box{background:var(--accent);border-color:var(--accent);}
+.chip input:checked + .box::after{content:"✓";color:#fff;font-size:10px;font-weight:900;}
+.chip:has(input:checked){
+  background:var(--accent-soft);
+  border-color:var(--accent);
+}
+
+/* Yes/No segmented control */
+.seg{
+  display:inline-flex;
+  border:1.4px solid var(--ink);
+  border-radius:var(--radius);
+  overflow:hidden;
+}
+.seg button{
+  border:none;
+  background:#fff;
+  padding:9px 18px;
+  font-size:13px;
+  font-weight:700;
+  cursor:pointer;
+  color:var(--ink-soft);
+}
+.seg button + button{border-left:1.4px solid var(--ink);}
+.seg button.on{background:var(--ink);color:#fff;}
+.seg button.on.yes{background:var(--ok);}
+.seg button.on.no{background:var(--danger);}
+
+/* autocomplete */
+.autocomplete-wrap{position:relative;}
+.ac-list{
+  position:absolute;
+  left:0;right:0;top:calc(100% + 2px);
+  background:#fff;
+  border:1.4px solid var(--ink);
+  max-height:190px;
+  overflow-y:auto;
+  z-index:40;
+  display:none;
+  box-shadow:0 6px 14px rgba(0,0,0,0.18);
+}
+.ac-list.show{display:block;}
+.ac-list div{
+  padding:10px 12px;
+  font-size:14px;
+  border-bottom:1px solid var(--line-soft);
+  cursor:pointer;
+}
+.ac-list div:last-child{border-bottom:none;}
+.ac-list div:active, .ac-list div.hover{background:var(--accent-soft);}
+.ac-list .ac-empty{
+  color:var(--ink-soft);
+  font-style:italic;
+  font-size:13px;
+}
+
+/* Computed totals banner */
+.total-banner{
+  margin-top:4px;
+  border:1.6px solid var(--ink);
+  background:var(--sub-gray);
+  border-radius:var(--radius);
+  padding:10px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.total-banner .label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.3px;}
+.total-banner .value{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--accent);}
+
+/* Bottom action bar */
+.action-bar{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:40;
+  background:var(--paper-raised);
+  border-top:1.6px solid var(--ink);
+  padding:10px 10px calc(10px + env(safe-area-inset-bottom)) 10px;
+  display:flex;
+  gap:7px;
+  max-width:760px;
+  margin:0 auto;
+}
+.btn{
+  flex:1;
+  border:1.6px solid var(--ink);
+  background:#fff;
+  padding:12px 6px;
+  font-size:12.5px;
+  font-weight:700;
+  border-radius:var(--radius);
+  cursor:pointer;
+  text-transform:uppercase;
+  letter-spacing:0.2px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.btn.primary{background:var(--ink);color:#fff;}
+.btn.accent{background:var(--accent);color:#fff;border-color:var(--accent);}
+.btn:active{transform:translateY(1px);}
+.btn.full{width:100%;}
+.btn.small{flex:0 0 56px;padding:8px 4px;font-size:11.5px;}
+.btn.ghost{background:transparent;}
+
+/* List view (clients) */
+.search-bar{
+  display:flex;gap:8px;margin-bottom:14px;
+}
+.search-bar input{
+  flex:1;
+  border:1.4px solid var(--ink);
+  background:#fff;
+  border-radius:999px;
+  padding:11px 16px;
+  font-size:14px;
+}
+.client-card{
+  border:1.4px solid var(--ink);
+  background:#fff;
+  border-radius:var(--radius);
+  padding:13px 14px;
+  margin-bottom:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  cursor:pointer;
+}
+.client-card:active{background:var(--accent-soft);}
+.client-card .info .name{font-weight:700;font-size:15px;}
+.client-card .info .meta{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+.client-card .status-dot{
+  width:9px;height:9px;border-radius:50%;flex:none;
+}
+.status-dot.synced{background:var(--ok);}
+.status-dot.pending{background:#D9A227;}
+.empty-state{
+  text-align:center;
+  padding:60px 20px;
+  color:var(--ink-soft);
+}
+.empty-state .glyph{font-size:38px;margin-bottom:10px;font-family:var(--serif);color:var(--line-soft);}
+
+/* Settings view */
+.settings-card{
+  border:1.4px solid var(--ink);
+  background:#fff;
+  border-radius:var(--radius);
+  padding:14px;
+  margin-bottom:14px;
+}
+.settings-card h3{
+  margin:0 0 8px 0;
+  font-family:var(--serif);
+  font-size:14.5px;
+}
+.settings-card p{
+  margin:0 0 10px 0;
+  font-size:12.5px;
+  color:var(--ink-soft);
+  line-height:1.5;
+}
+.drive-status{
+  display:flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:700;
+  margin-bottom:10px;
+}
+.drive-status .dot{width:9px;height:9px;border-radius:50%;background:var(--line-soft);}
+.drive-status.connected .dot{background:var(--ok);}
+
+/* Toast */
+#toast{
+  position:fixed;
+  left:50%;bottom:90px;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--ink);
+  color:#fff;
+  padding:11px 18px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:600;
+  opacity:0;
+  transition:all .25s ease;
+  z-index:100;
+  max-width:88%;
+  text-align:center;
+  pointer-events:none;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* Section divider title used outside boxed sections */
+.screen-title{
+  font-family:var(--serif);
+  font-size:21px;
+  font-weight:700;
+  margin:4px 0 16px 0;
+}
+.screen-sub{
+  font-size:12.5px;
+  color:var(--ink-soft);
+  margin:-12px 0 16px 0;
+}
+
+::-webkit-scrollbar{width:0;height:0;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark">DATAK</span>
+      <span class="sub">Levantamiento</span>
+    </div>
+    <button class="icon-btn" id="btnNewFromHeader" title="Nuevo levantamiento">+</button>
+  </header>
+
+  <nav class="tabbar">
+    <button class="tab-btn active" data-view="form">Formulario</button>
+    <button class="tab-btn" data-view="list">Clientes</button>
+    <button class="tab-btn" data-view="settings">Ajustes</button>
+  </nav>
+
+  <main>
+    <!-- ============ FORM VIEW ============ -->
+    <section class="view active" id="view-form">
+      <form id="leadForm" autocomplete="off">
+
+        <!-- 1. DATOS DEL PROPIETARIO -->
+        <div class="section">
+          <div class="section-head"><div class="badge">1</div><h2>Datos del propietario</h2></div>
+          <div class="section-body">
+            <div class="field-row">
+              <div class="field full">
+                <label>Nombre completo <span class="req">*</span></label>
+                <input type="text" id="nombre_completo" required placeholder="Nombre y apellidos">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Estado civil</label>
+                <select id="estado_civil">
+                  <option value="">Seleccionar…</option>
+                  <option>Soltero(a)</option>
+                  <option>Casado(a)</option>
+                  <option>Divorciado(a)</option>
+                  <option>Viudo(a)</option>
+                  <option>Unión libre</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Teléfono</label>
+                <input type="tel" id="telefono" placeholder="871 000 0000">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field full">
+                <label>¿Habita actualmente la vivienda?</label>
+                <div class="seg" data-group="habita">
+                  <button type="button" data-val="Sí" class="yes">Sí</button>
+                  <button type="button" data-val="No" class="no">No</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. DATOS DE LA PROPIEDAD -->
+        <div class="section">
+          <div class="section-head"><div class="badge">2</div><h2>Datos de la propiedad</h2></div>
+          <div class="section-body">
+            <div class="field-row">
+              <div class="field full autocomplete-wrap">
+                <label>Colonia <span class="req">*</span></label>
+                <input type="text" id="colonia" placeholder="Escribe para buscar…" required>
+                <div class="ac-list" id="ac-colonia"></div>
+                <div class="hint">Si no aparece en la lista, puedes escribirla libremente.</div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field full">
+                <label>Calle y número</label>
+                <input type="text" id="calle_numero" placeholder="Calle, número">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field full autocomplete-wrap">
+                <label>Ciudad</label>
+                <input type="text" id="ciudad" placeholder="Gómez Palacio, Lerdo, Torreón…">
+                <div class="ac-list" id="ac-ciudad"></div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field full">
+                <label>Tipo de propiedad</label>
+                <div class="chip-group" data-group="tipo_propiedad" data-mode="single">
+                  <label class="chip"><input type="radio" name="tipo_propiedad" value="Casa"><span class="box"></span>Casa</label>
+                  <label class="chip"><input type="radio" name="tipo_propiedad" value="Dúplex"><span class="box"></span>Dúplex</label>
+                  <label class="chip"><input type="radio" name="tipo_propiedad" value="Departamento"><span class="box"></span>Departamento</label>
+                </div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Otro tipo (especificar)</label>
+                <input type="text" id="tipo_propiedad_otro" placeholder="Opcional">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field unit-suffix">
+                <label>Mts de terreno</label>
+                <input type="number" inputmode="decimal" id="mts_terreno" placeholder="0">
+                <span class="suffix">m²</span>
+              </div>
+              <div class="field unit-suffix">
+                <label>Mts construcción</label>
+                <input type="number" inputmode="decimal" id="mts_construccion" placeholder="0">
+                <span class="suffix">m²</span>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Pisos</label>
+                <input type="number" inputmode="numeric" id="pisos" placeholder="0">
+              </div>
+              <div class="field">
+                <label>Cuartos</label>
+                <input type="number" inputmode="numeric" id="cuartos" placeholder="0">
+              </div>
+              <div class="field">
+                <label>Baños</label>
+                <input type="number" inputmode="numeric" id="banos" placeholder="0">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field full">
+                <label>Vitropiso</label>
+                <div class="seg" data-group="vitropiso">
+                  <button type="button" data-val="Sí" class="yes">Sí</button>
+                  <button type="button" data-val="No" class="no">No</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field full">
+                <label>Características</label>
+                <div class="chip-group" data-group="caracteristicas" data-mode="multi">
+                  <label class="chip"><input type="checkbox" value="Protecciones"><span class="box"></span>Protecciones</label>
+                  <label class="chip"><input type="checkbox" value="Esquina"><span class="box"></span>Esquina</label>
+                  <label class="chip"><input type="checkbox" value="Acceso controlado"><span class="box"></span>Acceso controlado</label>
+                  <label class="chip"><input type="checkbox" value="Privada"><span class="box"></span>Privada</label>
+                  <label class="chip"><input type="checkbox" value="Terreno excedente"><span class="box"></span>Terreno excedente</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field full">
+                <label>¿Cuenta con escrituras?</label>
+                <div class="seg" data-group="escrituras">
+                  <button type="button" data-val="Sí" class="yes">Sí</button>
+                  <button type="button" data-val="No" class="no">No</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field full">
+                <label>Otro (observaciones de la propiedad)</label>
+                <textarea id="otro_propiedad" placeholder="Notas adicionales…"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ESTADO DE LA VIVIENDA -->
+        <div class="section">
+          <div class="section-head"><div class="badge">3</div><h2>Estado de la vivienda</h2></div>
+          <div class="section-body">
+            <div class="field-row">
+              <div class="field full">
+                <div class="chip-group" data-group="estado_vivienda" data-mode="single">
+                  <label class="chip"><input type="radio" name="estado_vivienda" value="Habitada"><span class="box"></span>Habitada</label>
+                  <label class="chip"><input type="radio" name="estado_vivienda" value="Deshabitada"><span class="box"></span>Deshabitada</label>
+                  <label class="chip"><input type="radio" name="estado_vivienda" value="Invadida"><span class="box"></span>Invadida</label>
+                  <label class="chip"><input type="radio" name="estado_vivienda" value="Abandonada"><span class="box"></span>Abandonada</label>
+                  <label class="chip"><input type="radio" name="estado_vivienda" value="Vandalizada"><span class="box"></span>Vandalizada</label>
+                  <label class="chip"><input type="radio" name="estado_vivienda" value="Rentada"><span class="box"></span>Rentada</label>
+                  <label class="chip"><input type="radio" name="estado_vivienda" value="Prestada"><span class="box"></span>Prestada</label>
+                  <label class="chip"><input type="radio" name="estado_vivienda" value="En litigio"><span class="box"></span>En litigio</label>
+                </div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field full">
+                <label>Observaciones</label>
+                <textarea id="observaciones_estado" placeholder="Notas sobre el estado actual…"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. INFORMACIÓN INFONAVIT -->
+        <div class="section">
+          <div class="section-head"><div class="badge">4</div><h2>Información Infonavit</h2></div>
+          <div class="section-body">
+            <div class="field-row">
+              <div class="field">
+                <label>Año de adquisición</label>
+                <input type="number" inputmode="numeric" id="anio_adquisicion" placeholder="AAAA" maxlength="4">
+              </div>
+              <div class="field">
+                <label>Saldo aproximado</label>
+                <div class="money-wrap"><span>$</span><input type="number" inputmode="decimal" id="saldo_aproximado" placeholder="0.00"></div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field full">
+                <label>Tiempo sin pagar crédito</label>
+                <input type="text" id="tiempo_sin_pagar" placeholder="Ej. 8 meses">
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field full">
+                <label>¿Tiene adeudos?</label>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label>Agua</label>
+                <div class="seg" data-group="agua_adeudo">
+                  <button type="button" data-val="Sí" class="yes">Sí</button>
+                  <button type="button" data-val="No" class="no">No</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Monto agua</label>
+                <div class="money-wrap"><span>$</span><input type="number" inputmode="decimal" id="agua_monto" placeholder="0.00" disabled></div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Luz</label>
+                <div class="seg" data-group="luz_adeudo">
+                  <button type="button" data-val="Sí" class="yes">Sí</button>
+                  <button type="button" data-val="No" class="no">No</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Monto luz</label>
+                <div class="money-wrap"><span>$</span><input type="number" inputmode="decimal" id="luz_monto" placeholder="0.00" disabled></div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Predial</label>
+                <div class="seg" data-group="predial_adeudo">
+                  <button type="button" data-val="Sí" class="yes">Sí</button>
+                  <button type="button" data-val="No" class="no">No</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Monto predial</label>
+                <div class="money-wrap"><span>$</span><input type="number" inputmode="decimal" id="predial_monto" placeholder="0.00" disabled></div>
+              </div>
+            </div>
+
+            <div class="total-banner">
+              <span class="label">Total adeudos</span>
+              <span class="value" id="total_adeudos_display">$0.00</span>
+            </div>
+
+            <div class="field-row" style="margin-top:14px;">
+              <div class="field full">
+                <label>¿Cuenta con acceso a Mi Cuenta Infonavit?</label>
+                <div class="seg" data-group="infonavit_acceso">
+                  <button type="button" data-val="Sí" class="yes">Sí</button>
+                  <button type="button" data-val="No" class="no">No</button>
+                </div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Número de Seguro Social</label>
+                <input type="text" inputmode="numeric" id="nss" placeholder="11 dígitos">
+              </div>
+              <div class="field">
+                <label>Contraseña</label>
+                <input type="text" id="infonavit_password" placeholder="Contraseña Mi Cuenta">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. EVALUACIÓN COMERCIAL -->
+        <div class="section">
+          <div class="section-head"><div class="badge">5</div><h2>Evaluación comercial</h2></div>
+          <div class="section-body">
+            <div class="field-row">
+              <div class="field full">
+                <label>Motivo de venta</label>
+                <div class="chip-group" data-group="motivo_venta" data-mode="single">
+                  <label class="chip"><input type="radio" name="motivo_venta" value="Ya no la quiere"><span class="box"></span>Ya no la quiere</label>
+                  <label class="chip"><input type="radio" name="motivo_venta" value="Divorcio"><span class="box"></span>Divorcio</label>
+                  <label class="chip"><input type="radio" name="motivo_venta" value="Problemas económicos"><span class="box"></span>Problemas económicos</label>
+                  <label class="chip"><input type="radio" name="motivo_venta" value="Herencia"><span class="box"></span>Herencia</label>
+                </div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field full">
+                <label>Otro motivo (especificar)</label>
+                <input type="text" id="motivo_venta_otro" placeholder="Opcional">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. EVALUACIÓN DATAK -->
+        <div class="section">
+          <div class="section-head"><div class="badge">6</div><h2>Evaluación DATAK</h2></div>
+          <div class="section-body">
+            <div class="field-row">
+              <div class="field">
+                <label>Rehabilitación estimada</label>
+                <div class="money-wrap"><span>$</span><input type="number" inputmode="decimal" id="rehabilitacion_estimada" placeholder="0.00"></div>
+              </div>
+              <div class="field">
+                <label>Adeudos estimados</label>
+                <div class="money-wrap"><span>$</span><input type="number" inputmode="decimal" id="adeudos_estimados" placeholder="0.00" readonly></div>
+                <div class="hint">Se calcula solo (agua + luz + predial)</div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field full">
+                <label>Reembolso estimado al cliente</label>
+                <div class="money-wrap"><span>$</span><input type="number" inputmode="decimal" id="reembolso_estimado" placeholder="0.00"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </form>
+    </section>
+
+    <!-- ============ LIST VIEW ============ -->
+    <section class="view" id="view-list">
+      <h1 class="screen-title">Clientes registrados</h1>
+      <p class="screen-sub" id="listCount">0 fichas guardadas</p>
+      <div class="search-bar">
+        <input type="text" id="searchClients" placeholder="Buscar por nombre o colonia…">
+      </div>
+      <div id="clientList"></div>
+    </section>
+
+    <!-- ============ SETTINGS VIEW ============ -->
+    <section class="view" id="view-settings">
+      <h1 class="screen-title">Ajustes</h1>
+
+      <div class="settings-card">
+        <h3>Respaldo en Google Drive</h3>
+        <div class="drive-status" id="driveStatus"><span class="dot"></span><span id="driveStatusText">No conectado</span></div>
+        <p>Al conectar, la base de datos (Excel acumulativo) se sube y actualiza automáticamente en tu Drive cada vez que guardas una ficha.</p>
+        <button class="btn primary full" id="btnDriveConnect">Conectar Google Drive</button>
+      </div>
+
+      <div class="settings-card">
+        <h3>Exportar todo</h3>
+        <p>Descarga la base de datos completa o un respaldo de todas las fichas guardadas en este teléfono.</p>
+        <button class="btn full" id="btnExportAllExcel" style="margin-bottom:8px;">Descargar base de datos (Excel)</button>
+        <button class="btn full" id="btnExportBackupJSON">Descargar respaldo (.json)</button>
+      </div>
+
+      <div class="settings-card">
+        <h3>Colonias guardadas</h3>
+        <p id="colCount">0 colonias en la lista (incluye las que has agregado manualmente).</p>
+      </div>
+
+      <div class="settings-card">
+        <h3 style="color:var(--danger);">Borrar datos del teléfono</h3>
+        <p>Esto elimina todas las fichas guardadas en este dispositivo. No se puede deshacer.</p>
+        <button class="btn full" id="btnWipe" style="border-color:var(--danger);color:var(--danger);">Borrar todo</button>
+      </div>
+
+      <p style="text-align:center;font-size:11px;color:var(--ink-soft);margin-top:20px;">DATAK Inmobiliaria · Comarca Lagunera · v1.0</p>
+    </section>
+  </main>
+
+  <div class="action-bar" id="formActionBar">
+    <button class="btn ghost" id="btnClearForm">Limpiar</button>
+    <button class="btn" id="btnSaveDraft">Guardar</button>
+    <button class="btn small" id="btnExportClientExcel" title="Excel de esta ficha">XLS</button>
+    <button class="btn accent" id="btnExportClient">Word</button>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="lib/xlsx.full.min.js"></script>
+<script src="lib/docx.umd.js"></script>
+<script src="colonias.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
